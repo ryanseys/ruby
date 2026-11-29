@@ -2923,7 +2923,7 @@ mark_current_machine_context(rb_execution_context_t *ec)
     GET_STACK_BOUNDS(stack_start, stack_end, 1);
     each_location_ptr(stack_start, stack_end, gc_mark_maybe_each_location, NULL);
 
-    rb_wasm_scan_locals(rb_mark_locations);
+    rb_wasm_scan_locals(rb_mark_locations, (size_t)(stack_end - stack_start) * sizeof(VALUE));
     each_location_ptr(rb_stack_range_tmp[0], rb_stack_range_tmp[1], gc_mark_maybe_each_location, NULL);
 }
 
