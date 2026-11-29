@@ -40,4 +40,10 @@ void rb_wasm_swapcontext(rb_wasm_fiber_context *old_fiber, rb_wasm_fiber_context
 void *rb_wasm_handle_fiber_unwind(void (**new_fiber_entry)(void *, void *),
                                   void **arg0, void **arg1, bool *is_new_fiber_started);
 
+// Get the memory range that holds the Wasm locals of a suspended fiber.
+// Asyncify spills these locals into the fiber context when the fiber
+// switches away, so a conservative GC must scan them as roots.
+// The range is empty while the fiber runs and before it starts.
+void rb_wasm_fiber_saved_locals(const rb_wasm_fiber_context *fcp, void **begin, void **end);
+
 #endif

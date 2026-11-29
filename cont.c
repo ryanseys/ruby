@@ -1415,6 +1415,27 @@ fiber_compact(void *ptr)
     fiber_verify(fiber);
 }
 
+#if defined(__wasm__) && !defined(__EMSCRIPTEN__)
+/*
+ * On WebAssembly, C locals that never have their address taken live in Wasm
+ * locals, not in the machine stack. When a fiber switches away, Asyncify
+ * spills those locals into the fiber context, which is outside the machine
+ * stack range that rb_execution_context_mark_ctx scans. Native coroutines
+ * push the callee-saved registers onto the machine stack instead, so this
+ * step is only necessary here.
+ */
+static void
+fiber_mark_wasm_locals(const struct rb_gc_mark_ctx *ctx, const rb_fiber_t *fiber)
+{
+    void *begin, *end;
+
+    if (FIBER_TERMINATED_P(fiber)) return;
+
+    rb_wasm_fiber_saved_locals(&fiber->context.fc, &begin, &end);
+    rb_gc_mark_locations_ctx(ctx, (const VALUE *)begin, (const VALUE *)end);
+}
+#endif
+
 static void
 fiber_mark(void *ptr)
 {
@@ -1426,6 +1447,9 @@ fiber_mark(void *ptr)
     rb_gc_mark_movable_ctx(&ctx, fiber->first_proc);
     if (fiber->prev) rb_fiber_mark_self(&ctx, fiber->prev);
     cont_mark_ctx(&ctx, &fiber->cont);
+#if defined(__wasm__) && !defined(__EMSCRIPTEN__)
+    fiber_mark_wasm_locals(&ctx, fiber);
+#endif
     RUBY_MARK_LEAVE("cont");
 }
 

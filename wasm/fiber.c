@@ -81,3 +81,22 @@ rb_wasm_handle_fiber_unwind(void (**new_fiber_entry)(void *, void *),
         return &next_fiber->asyncify_buf;
     }
 }
+
+void
+rb_wasm_fiber_saved_locals(const rb_wasm_fiber_context *fcp, void **begin, void **end)
+{
+    // Asyncify moves `top` forward while it unwinds and back while it
+    // rewinds, so [buffer, top) holds the data of a suspended fiber.
+    const char *base = fcp->asyncify_buf.buffer;
+    const char *limit = base + WASM_FIBER_STACK_BUFFER_SIZE;
+    const char *top = fcp->asyncify_buf.top;
+    if (top < base) {
+        // The context is not initialized yet (zero-filled).
+        top = base;
+    }
+    else if (top > limit) {
+        top = limit;
+    }
+    *begin = (void *)base;
+    *end = (void *)top;
+}
