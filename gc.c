@@ -3466,7 +3466,7 @@ mark_current_machine_context(const struct rb_gc_mark_ctx *ctx, rb_execution_cont
     GET_STACK_BOUNDS(stack_start, stack_end, 1);
     each_location_ptr(ctx, stack_start, stack_end, gc_mark_maybe_each_location, NULL);
 
-    rb_wasm_scan_locals(rb_mark_locations);
+    rb_wasm_scan_locals(rb_mark_locations, (size_t)(stack_end - stack_start) * sizeof(VALUE));
     each_location_ptr(ctx, rb_stack_range_tmp[0], rb_stack_range_tmp[1], gc_mark_maybe_each_location, NULL);
 }
 

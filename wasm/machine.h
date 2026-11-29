@@ -1,12 +1,16 @@
 #ifndef RB_WASM_SUPPORT_MACHINE_H
 #define RB_WASM_SUPPORT_MACHINE_H
 
+#include <stddef.h>
+
 // Function pointer used as scan callbacks
 typedef void (*rb_wasm_scan_func)(void*, void*);
 
 // Scan WebAssembly locals in the all call stack (like registers) spilled by Asyncify
 // Used by conservative GC
-void rb_wasm_scan_locals(rb_wasm_scan_func scan);
+// `stack_size` is the size of the C stack in use, in bytes. The function uses
+// it to size the spill buffer before Asyncify unwinds the call stack.
+void rb_wasm_scan_locals(rb_wasm_scan_func scan, size_t stack_size);
 
 // Get base address of userland C-stack memory space in WebAssembly. Used by conservative GC
 void *rb_wasm_stack_get_base(void);
